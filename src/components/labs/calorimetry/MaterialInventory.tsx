@@ -1,11 +1,23 @@
 "use client";
 
+import { useState } from "react";
 import { MaterialInfo } from "./types";
+
+/**
+ * Drag data type of a sample being carried off its station, back to its case.
+ * Kept apart from text/plain, which carries a sample out of its case, so the
+ * station and the cases can tell the two drags apart while they are held.
+ */
+export const RETURN_DRAG_TYPE = "application/x-calorimetry-return";
 
 interface MaterialInventoryProps {
   materials: MaterialInfo[];
   /** Materials out on a station, whose cases show empty. */
   inUseIds?: string[];
+  /** The sample, out on the open station, that can be dragged back to its case. */
+  returnableId?: string | null;
+  /** The sample was dropped back on its own empty case. */
+  onReturn?: (materialId: string) => void;
 }
 
 /**
@@ -17,16 +29,46 @@ interface MaterialInventoryProps {
  * A sample that is on a station has left its case, so that case shows an
  * empty slot and can't be dragged until it is removed from that station.
  */
-export default function MaterialInventory({ materials, inUseIds = [] }: MaterialInventoryProps) {
+export default function MaterialInventory({
+  materials,
+  inUseIds = [],
+  returnableId = null,
+  onReturn,
+}: MaterialInventoryProps) {
+  const [returnOver, setReturnOver] = useState<string | null>(null);
+
   return (
     <div className="absolute bottom-3 left-3 flex gap-2">
       {materials.map((material) => {
         const inUse = inUseIds.includes(material.id);
+        // Only the sample on the open station can be carried back, and only
+        // to its own case. The drag's data can't be read until the drop, so
+        // the case goes by which sample that is.
+        const takesReturn = inUse && material.id === returnableId;
+        const isReturnTarget = returnOver === material.id;
 
         return (
           <div
             key={material.id}
             draggable={!inUse}
+            onDragOver={(e) => {
+              if (!takesReturn || !e.dataTransfer.types.includes(RETURN_DRAG_TYPE)) return;
+              e.preventDefault();
+              e.stopPropagation();
+              e.dataTransfer.dropEffect = "move";
+              setReturnOver(material.id);
+            }}
+            onDragLeave={(e) => {
+              if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+              setReturnOver(null);
+            }}
+            onDrop={(e) => {
+              if (!takesReturn || !e.dataTransfer.types.includes(RETURN_DRAG_TYPE)) return;
+              e.preventDefault();
+              e.stopPropagation();
+              setReturnOver(null);
+              if (e.dataTransfer.getData(RETURN_DRAG_TYPE) === material.id) onReturn?.(material.id);
+            }}
             onDragStart={(e) => {
               e.dataTransfer.effectAllowed = "copy";
               e.dataTransfer.setData("text/plain", material.id);
@@ -46,11 +88,19 @@ export default function MaterialInventory({ materials, inUseIds = [] }: Material
               e.dataTransfer.setDragImage(ghost, 28, 28);
               window.setTimeout(() => ghost.remove(), 0);
             }}
-            title={inUse ? `${material.label} (on a station)` : material.label}
+            title={
+              takesReturn
+                ? `${material.label} (drag it back here from the station)`
+                : inUse
+                  ? `${material.label} (on a station)`
+                  : material.label
+            }
             className={`w-24 flex flex-col items-center gap-1 border-2 shadow-md px-2 py-2 select-none transition-colors duration-100 ${
-              inUse
-                ? "border-dashed border-[var(--sim-neutral-300)] bg-[var(--sim-neutral-50)] cursor-default"
-                : "border-[var(--sim-border)] bg-[var(--sim-neutral-0)] cursor-grab active:cursor-grabbing hover:border-[var(--sim-accent-700)]"
+              isReturnTarget
+                ? "border-dashed border-[var(--sim-accent-700)] bg-[var(--sim-neutral-0)] outline outline-2 outline-dashed outline-[var(--sim-accent-900)] outline-offset-[-5px]"
+                : inUse
+                  ? "border-dashed border-[var(--sim-neutral-300)] bg-[var(--sim-neutral-50)] cursor-default"
+                  : "border-[var(--sim-border)] bg-[var(--sim-neutral-0)] cursor-grab active:cursor-grabbing hover:border-[var(--sim-accent-700)]"
             }`}
           >
             {inUse ? (
