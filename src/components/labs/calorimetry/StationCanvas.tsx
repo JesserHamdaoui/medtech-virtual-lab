@@ -6,7 +6,7 @@ import DockActions from "./DockActions";
 import GraphPanel from "./GraphPanel";
 import { GraphSample } from "./graphHistory";
 import InstrumentDock from "./InstrumentDock";
-import MaterialInventory from "./MaterialInventory";
+import MaterialInventory, { RETURN_DRAG_TYPE } from "./MaterialInventory";
 import { LabSettings } from "./labSettings";
 import { SimSpeed } from "./simSpeed";
 import SettingsMenu from "./SettingsMenu";
@@ -76,10 +76,19 @@ export default function StationCanvas({
   onSpeedChange,
 }: StationCanvasProps) {
   const [isDragOver, setIsDragOver] = useState(false);
+  // True while the pointer rests on the sample in the 3D bench, which can
+  // then be picked up and carried back to its case.
+  const [overSample, setOverSample] = useState(false);
   const probeRef = useRef<DropProbe | null>(null);
   const onStation = sampleAt(bench, section, station.id);
   const inUse = samplesInUse(bench, section);
   const status = buildStationStatus(bench, section, station.id);
+  // A burning sample stays on the dish until it is out.
+  const onStationBurning = !!onStation && bench.burning === onStation.id;
+  const returnable = onStation && !onStationBurning ? onStation : null;
+  const returnableMaterial = returnable ? materials.find((m) => m.id === returnable.id) : undefined;
+
+  const isReturnDrag = (e: DragEvent) => e.dataTransfer.types.includes(RETURN_DRAG_TYPE);
 
   // Without a running 3D bench there is nothing to aim at, so the whole
   // canvas stands in for the station.
@@ -94,6 +103,11 @@ export default function StationCanvas({
     <div
       onDragOver={(e) => {
         e.preventDefault();
+        // A sample on its way back to its case can't be set down on the bench.
+        if (isReturnDrag(e)) {
+          e.dataTransfer.dropEffect = "none";
+          return;
+        }
         const over = overApparatus(e);
         e.dataTransfer.dropEffect = over ? "copy" : "none";
         setIsDragOver(over);
@@ -105,6 +119,7 @@ export default function StationCanvas({
       }}
       onDrop={(e) => {
         e.preventDefault();
+        if (isReturnDrag(e)) return;
         const over = overApparatus(e);
         endDrag();
         if (!over) return;
@@ -131,8 +146,47 @@ export default function StationCanvas({
 
       <div className="flex flex-1 min-h-0">
         <div className="relative flex-1 min-w-0">
-          <CalorimetryUnity snapshot={snapshot} probeRef={probeRef} onHeaterToggle={onHeaterToggle} />
-          <MaterialInventory materials={materials} inUseIds={inUse} />
+          {/* The sample on the station is picked up straight off the 3D bench:
+              Unity says whether the pointer is on it, and while it is, the bench
+              becomes draggable and carries the sample back to its case. */}
+          <div
+            // While on the sample the canvas lets the pointer through, so the
+            // press lands here and starts a native drag, which Unity's own mouse
+            // handling on the canvas would otherwise cancel.
+            className={`absolute inset-0 ${overSample ? "cursor-grab active:cursor-grabbing [&_canvas]:pointer-events-none" : ""}`}
+            draggable={overSample}
+            onPointerMove={(e) => {
+              if (!returnable || e.buttons !== 0) return;
+              const hit = probeRef.current?.pick(e.clientX, e.clientY) ?? false;
+              if (hit !== overSample) setOverSample(hit);
+            }}
+            onPointerLeave={() => setOverSample(false)}
+            onDragStart={(e) => {
+              if (!returnable) {
+                e.preventDefault();
+                return;
+              }
+              e.dataTransfer.effectAllowed = "move";
+              e.dataTransfer.setData(RETURN_DRAG_TYPE, returnable.id);
+              if (returnableMaterial) {
+                const ghost = new Image(56, 56);
+                ghost.src = returnableMaterial.icon;
+                ghost.style.cssText = "position:fixed;top:-1000px;left:-1000px;background:transparent;pointer-events:none";
+                document.body.appendChild(ghost);
+                e.dataTransfer.setDragImage(ghost, 28, 28);
+                window.setTimeout(() => ghost.remove(), 0);
+              }
+            }}
+            onDragEnd={() => setOverSample(false)}
+          >
+            <CalorimetryUnity snapshot={snapshot} probeRef={probeRef} onHeaterToggle={onHeaterToggle} />
+          </div>
+          <MaterialInventory
+            materials={materials}
+            inUseIds={inUse}
+            returnableId={returnable?.id ?? null}
+            onReturn={onRemoveSample}
+          />
         </div>
         <GraphPanel stationId={station.id} samples={samples} />
       </div>

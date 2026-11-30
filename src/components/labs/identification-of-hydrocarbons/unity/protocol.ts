@@ -71,9 +71,11 @@ export interface UnityWorkbenchState {
 export interface UnityWorkbenchEvent {
   /**
    * heater-toggle comes from the calorimetry bench's hot plate; drop-target
-   * answers a calorimetry DragHover, with accepted true over the apparatus.
+   * answers a calorimetry DragHover, with accepted true over the apparatus;
+   * sample-hit answers a calorimetry PickSample, with accepted true over the
+   * sample on the station.
    */
-  type: "ready" | "drip" | "heater-toggle" | "drop-target";
+  type: "ready" | "drip" | "heater-toggle" | "drop-target" | "sample-hit";
   target: "tube" | "watchglass" | "none";
   /** Which sample's bench the droplet landed on, so split panes stay separate. */
   sample: SampleId | "";
