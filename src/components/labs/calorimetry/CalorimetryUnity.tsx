@@ -24,6 +24,11 @@ export interface DropProbe {
   hover: (clientX: number, clientY: number) => boolean | null;
   /** Clears the outline. */
   end: () => void;
+  /**
+   * Whether the sample on the station is under the point, so it can be
+   * dragged back off. Null while the bench isn't running.
+   */
+  pick: (clientX: number, clientY: number) => boolean | null;
 }
 
 interface CalorimetryUnityProps {
@@ -45,6 +50,8 @@ export default function CalorimetryUnity({ snapshot, probeRef, onHeaterToggle }:
   // Set by Unity's drop-target reply, which arrives synchronously inside the
   // DragHover SendMessage, so hover() can return it straight away.
   const hitRef = useRef(false);
+  // Likewise set by Unity's sample-hit reply to PickSample.
+  const sampleHitRef = useRef(false);
 
   const { status, progress, error, instanceRef } = useUnityInstance(canvasRef, {
     buildUrl: BUILD_URL,
@@ -75,6 +82,7 @@ export default function CalorimetryUnity({ snapshot, probeRef, onHeaterToggle }:
       if (detail?.type === "ready") sendState();
       else if (detail?.type === "heater-toggle") onHeaterToggle();
       else if (detail?.type === "drop-target") hitRef.current = detail.accepted;
+      else if (detail?.type === "sample-hit") sampleHitRef.current = detail.accepted;
     };
 
     window.addEventListener(UNITY_EVENT_NAME, handle);
@@ -84,21 +92,34 @@ export default function CalorimetryUnity({ snapshot, probeRef, onHeaterToggle }:
   useEffect(() => {
     if (status !== "ready") return;
 
+    // Unity's screen space is bottom-up, so y is flipped here.
+    const viewportPoint = (canvas: HTMLCanvasElement, clientX: number, clientY: number) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = (clientX - rect.left) / rect.width;
+      const y = 1 - (clientY - rect.top) / rect.height;
+      return `${x.toFixed(4)},${y.toFixed(4)}`;
+    };
+
     probeRef.current = {
       hover: (clientX, clientY) => {
         const instance = instanceRef.current;
         const canvas = canvasRef.current;
         if (!instance || !canvas) return null;
 
-        // Unity's screen space is bottom-up, so y is flipped here.
-        const rect = canvas.getBoundingClientRect();
-        const x = (clientX - rect.left) / rect.width;
-        const y = 1 - (clientY - rect.top) / rect.height;
         hitRef.current = false;
-        instance.SendMessage(UNITY_BRIDGE_OBJECT, "DragHover", `${x.toFixed(4)},${y.toFixed(4)}`);
+        instance.SendMessage(UNITY_BRIDGE_OBJECT, "DragHover", viewportPoint(canvas, clientX, clientY));
         return hitRef.current;
       },
       end: () => instanceRef.current?.SendMessage(UNITY_BRIDGE_OBJECT, "DragEnd"),
+      pick: (clientX, clientY) => {
+        const instance = instanceRef.current;
+        const canvas = canvasRef.current;
+        if (!instance || !canvas) return null;
+
+        sampleHitRef.current = false;
+        instance.SendMessage(UNITY_BRIDGE_OBJECT, "PickSample", viewportPoint(canvas, clientX, clientY));
+        return sampleHitRef.current;
+      },
     };
 
     return () => {
