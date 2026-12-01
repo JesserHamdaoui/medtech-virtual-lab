@@ -1,6 +1,6 @@
 import { faArrowRotateLeft, faCheck } from "@fortawesome/free-solid-svg-icons";
 import { useState } from "react";
-import DockButton from "./DockButton";
+import DockButton from "../shared/ui/DockButton";
 import NumberField from "./NumberField";
 import SettingsSection from "./SettingsSection";
 import {

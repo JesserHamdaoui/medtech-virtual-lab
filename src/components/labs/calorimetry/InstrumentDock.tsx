@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
-import PrimaryReadout from "./PrimaryReadout";
-import StatReadout from "./StatReadout";
+import PrimaryReadout from "../shared/ui/PrimaryReadout";
+import StatReadout from "../shared/ui/StatReadout";
 import StatusChip from "./StatusChip";
 import { StationStatus } from "./stationStatus";
 

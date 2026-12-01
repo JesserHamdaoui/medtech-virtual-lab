@@ -6,7 +6,7 @@ import { GraphSample, GraphSeries } from "./graphHistory";
 import { formatTime, linePath, nearestIndex } from "./graphPath";
 import { Axis, Range, niceAxis, niceStep, panRange, tickValues, zoomRange } from "./graphScale";
 import { useElementSize } from "./useElementSize";
-import DockButton from "./DockButton";
+import DockButton from "../shared/ui/DockButton";
 
 const MARGIN = { left: 56, right: 18, top: 16, bottom: 44 };
 /** The time axis is at least this long, s, so a run starts on a readable scale. */
