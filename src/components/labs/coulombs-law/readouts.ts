@@ -17,3 +17,8 @@ export function chargeReadout(chargeCoulombs: number): Readout {
 export function forceReadout(forceNewtons: number): Readout {
   return { value: Math.abs(forceNewtons).toFixed(2), unit: "N" };
 }
+
+/** The distance between the charges, stored in metres, in centimetres like the bench's ruler. */
+export function distanceReadout(distanceMetres: number): Readout {
+  return { value: (distanceMetres * 100).toFixed(1), unit: "cm" };
+}
