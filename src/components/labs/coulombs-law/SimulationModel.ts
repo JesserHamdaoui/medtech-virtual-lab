@@ -78,6 +78,23 @@ export class SimulationModel {
     this._chargeModelB.exercisedForce = forces[1];
   }
 
+  /** Back to the charges and distance the lab opens with. */
+  public reset(): void {
+    this._chargeModelA.charge = SimulationProps.INITIAL_CHARGE_A;
+    this._chargeModelB.charge = SimulationProps.INITIAL_CHARGE_B;
+    // Also moves both charges and works the forces out again.
+    this.updateDistance(SimulationProps.DISTANCE);
+  }
+
+  /** Whether the charges and distance are still the ones the lab opens with. */
+  public get atStart(): boolean {
+    return (
+      this._chargeModelA.charge === SimulationProps.INITIAL_CHARGE_A &&
+      this._chargeModelB.charge === SimulationProps.INITIAL_CHARGE_B &&
+      this.distance === SimulationProps.DISTANCE
+    );
+  }
+
   public updatePositions(width: number): void {
     this.canvasWidth = width;
     this._chargeModelA.xPosition = width / 2 - convertMToPx(this.distance) / 2;
