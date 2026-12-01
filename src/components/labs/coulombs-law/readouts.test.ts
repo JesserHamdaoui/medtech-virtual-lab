@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SimulationModel } from "./SimulationModel";
-import { chargeReadout } from "./readouts";
+import { chargeReadout, forceReadout } from "./readouts";
 
 /** The lab as a student leaves it: both charges and the distance set on the sliders. */
 function labWith(q1MicroC: number, q2MicroC: number, distanceM: number) {
@@ -16,5 +16,19 @@ describe("charge readout", () => {
     const sim = labWith(-5, 9, 0.06);
     expect(chargeReadout(sim.chargeModelA.charge)).toEqual({ value: "-5.00", unit: "µC" });
     expect(chargeReadout(sim.chargeModelB.charge)).toEqual({ value: "9.00", unit: "µC" });
+  });
+});
+
+describe("force readout", () => {
+  it("shows the same positive magnitude on both charges when they attract", () => {
+    const sim = labWith(-5, 9, 0.06);
+    expect(forceReadout(sim.chargeModelA.exercisedForce)).toEqual({ value: "112.38", unit: "N" });
+    expect(forceReadout(sim.chargeModelB.exercisedForce)).toEqual({ value: "112.38", unit: "N" });
+  });
+
+  it("shows the same positive magnitude on both charges when they repel", () => {
+    const sim = labWith(-5, -5, 0.06);
+    expect(forceReadout(sim.chargeModelA.exercisedForce)).toEqual({ value: "62.43", unit: "N" });
+    expect(forceReadout(sim.chargeModelB.exercisedForce)).toEqual({ value: "62.43", unit: "N" });
   });
 });
