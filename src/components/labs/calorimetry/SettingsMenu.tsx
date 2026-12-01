@@ -2,7 +2,7 @@
 
 import { faGear } from "@fortawesome/free-solid-svg-icons";
 import { useState } from "react";
-import DockButton from "./DockButton";
+import DockButton from "../shared/ui/DockButton";
 import { LabSettings } from "./labSettings";
 import Modal from "./Modal";
 import SettingsPanel from "./SettingsPanel";
