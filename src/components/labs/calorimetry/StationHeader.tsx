@@ -1,6 +1,7 @@
 import { faRotateLeft } from "@fortawesome/free-solid-svg-icons";
 import { ReactNode } from "react";
 import DockButton from "../shared/ui/DockButton";
+import SimHeader from "../shared/ui/SimHeader";
 
 interface StationHeaderProps {
   label: string;
@@ -26,13 +27,7 @@ export default function StationHeader({
   children,
 }: StationHeaderProps) {
   return (
-    <div className="flex items-center gap-4 border-b-2 border-[var(--sim-border)] bg-[var(--sim-neutral-0)] px-4 py-2 text-left">
-      <div className="flex flex-col min-w-0 flex-1">
-        <span className="text-xs font-bold tracking-widest uppercase text-[var(--sim-label)]">
-          {label}
-        </span>
-        <p className="text-sm text-[var(--sim-neutral-900)]">{instruction}</p>
-      </div>
+    <SimHeader label={label} instruction={instruction}>
       <span className="text-[10px] font-bold tracking-widest uppercase text-[var(--sim-label)] whitespace-nowrap">
         Step {stepIndex + 1} of {stepCount}
       </span>
@@ -40,6 +35,6 @@ export default function StationHeader({
       <DockButton icon={faRotateLeft} onClick={onReset} disabled={resetDisabled}>
         Reset bench
       </DockButton>
-    </div>
+    </SimHeader>
   );
 }
