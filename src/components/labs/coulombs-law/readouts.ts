@@ -9,7 +9,11 @@ export function chargeReadout(chargeCoulombs: number): Readout {
   return { value: (chargeCoulombs * 1e6).toFixed(2), unit: "µC" };
 }
 
-/** The force on one charge, stored as its signed x component in newtons, as the lab shows it. */
+/**
+ * The force on one charge, stored as its signed x component in newtons, as
+ * the lab shows it: its magnitude, which is the same on both charges. Which
+ * way it pulls is shown by the arrow on the bench, not by a sign.
+ */
 export function forceReadout(forceNewtons: number): Readout {
-  return { value: forceNewtons.toFixed(2), unit: "N" };
+  return { value: Math.abs(forceNewtons).toFixed(2), unit: "N" };
 }
