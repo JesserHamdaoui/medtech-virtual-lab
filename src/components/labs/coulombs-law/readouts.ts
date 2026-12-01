@@ -4,9 +4,9 @@ export interface Readout {
   unit: string;
 }
 
-/** A charge, stored in coulombs, as the lab shows it. */
+/** A charge, stored in coulombs, as the lab shows it: in microcoulombs, like its slider. */
 export function chargeReadout(chargeCoulombs: number): Readout {
-  return { value: (chargeCoulombs * 1e6).toFixed(2), unit: "C" };
+  return { value: (chargeCoulombs * 1e6).toFixed(2), unit: "µC" };
 }
 
 /** The force on one charge, stored as its signed x component in newtons, as the lab shows it. */
