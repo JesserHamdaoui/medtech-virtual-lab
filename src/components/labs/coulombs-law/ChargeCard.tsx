@@ -2,6 +2,7 @@ import { Card } from "../shared/ui/Card";
 import { SettingsProps } from "./constants";
 import Slider from "../shared/ui/Slider";
 import MetricBadge from "../shared/ui/MetricBadge";
+import { chargeReadout, forceReadout } from "./readouts";
 
 export default function ChargeCard({
   name,
@@ -18,6 +19,9 @@ export default function ChargeCard({
   const chargeMin = CHARGE_MIN * 1e6;
   const chargeMax = CHARGE_MAX * 1e6;
 
+  const force = forceReadout(exercisedForce);
+  const chargeValue = chargeReadout(charge);
+
   const onChange = (value: number) => {
     handleChargeChange(value * 1e-6);
   };
@@ -31,11 +35,11 @@ export default function ChargeCard({
           </span>
           <span>
             Force<sub>{name === "q1" ? "2/1" : "1/2"}</sub>:
-            <MetricBadge value={exercisedForce.toFixed(2)} unit="N" />
+            <MetricBadge value={force.value} unit={force.unit} />
           </span>
           <span>
             Charge:
-            <MetricBadge value={(charge * 1e6).toFixed(2)} unit="C" />
+            <MetricBadge value={chargeValue.value} unit={chargeValue.unit} />
           </span>
           <Slider
             min={chargeMin}
