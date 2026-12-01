@@ -1,5 +1,5 @@
 import { faBoxOpen, faFire, faPowerOff } from "@fortawesome/free-solid-svg-icons";
-import DockButton from "./DockButton";
+import DockButton from "../shared/ui/DockButton";
 import { CalorimetryBench, MaterialInfo, canIgnite } from "./types";
 
 interface DockActionsProps {

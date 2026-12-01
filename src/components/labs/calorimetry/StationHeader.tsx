@@ -1,6 +1,6 @@
 import { faRotateLeft } from "@fortawesome/free-solid-svg-icons";
 import { ReactNode } from "react";
-import DockButton from "./DockButton";
+import DockButton from "../shared/ui/DockButton";
 
 interface StationHeaderProps {
   label: string;
