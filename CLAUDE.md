@@ -19,3 +19,7 @@
 - Unity-side visuals, new 3D objects, new snapshot fields and new events need a Unity rebuild and cannot be changed here.
 
 ## Notes
+
+- **Mistake**: Installing vitest with the system npm 10.9.7 crashed with `Cannot read properties of null (reading 'edgesOut')`, also with `vite` named explicitly, before trying a newer npm.
+- **Don't**: Retry the same npm 10 install, or reach for `--legacy-peer-deps` or `--force`.
+- **Do instead**: Run the install with `npx -y npm@11 install ...`, then check the lockfile only gained packages and run the build and tests. (2026-12-01)
