@@ -1,51 +1,35 @@
 "use client";
 
-import { useState } from "react";
-import { SimulationModel } from "./SimulationModel";
-import { SimulationProps } from "./constants";
-import drawCharge from "./sketch/drawCharge";
-import drawRuler from "./sketch/drawRuler";
+import BenchCanvas from "./BenchCanvas";
 import ChargeCards from "./ChargeCards";
-import { useP5Sketch } from "@/lib/sims/core/useP5Sketch";
-import SimLoader from "../shared/SimLoader";
+import ForceDock from "./ForceDock";
+import LabHeader from "./LabHeader";
+import { useCoulombsLab } from "./useCoulombsLab";
 
 export default function CoulombsLawSim() {
-  const [simulation] = useState(() => new SimulationModel());
-  const [chargeA] = useState(simulation.chargeModelA);
-  const [chargeB] = useState(simulation.chargeModelB);
-
-  const { containerRef, ready } = useP5Sketch({
-    setup: (p5, container) => {
-      p5.createCanvas(container.clientWidth, SimulationProps.SIMULATION_HEIGHT).parent(
-        container,
-      );
-      p5.background(0);
-      p5.frameRate(60);
-      simulation.updatePositions(container.clientWidth);
-    },
-    draw: (p5) => {
-      p5.background(0);
-      drawRuler(p5);
-      drawCharge(p5, chargeA);
-      drawCharge(p5, chargeB);
-    },
-    containerResized: (p5, width) => {
-      p5.resizeCanvas(width, SimulationProps.SIMULATION_HEIGHT);
-      simulation.updatePositions(width);
-    },
-  });
+  const lab = useCoulombsLab();
 
   return (
-    <div className="relative w-full max-h-[600px] border-2 border-[#2596be] rounded-lg shadow-lg bg-white overflow-hidden">
-      {!ready && (
-        <div className="absolute inset-0 z-20">
-          <SimLoader />
-        </div>
-      )}
-
-      <div ref={containerRef} style={{ display: "block" }} />
-
-      {ready && <ChargeCards simulation={simulation} />}
+    <div className="w-full border-2 border-[var(--sim-border)] bg-[var(--sim-neutral-50)]">
+      <LabHeader interaction={lab.interaction} onReset={lab.reset} resetDisabled={lab.atStart} />
+      <BenchCanvas simulation={lab.simulation} />
+      <ForceDock
+        q1={lab.q1}
+        q2={lab.q2}
+        forceOnQ1={lab.forceOnQ1}
+        distance={lab.distance}
+        interaction={lab.interaction}
+      />
+      {/* The sliders keep their own position, so a reset remounts them at the opening values. */}
+      <ChargeCards
+        key={lab.resetCount}
+        q1={lab.q1}
+        q2={lab.q2}
+        distance={lab.distance}
+        onQ1Change={lab.setQ1}
+        onQ2Change={lab.setQ2}
+        onDistanceChange={lab.setDistance}
+      />
     </div>
   );
 }
