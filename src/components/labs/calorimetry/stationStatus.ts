@@ -1,3 +1,4 @@
+import { DockStat } from "../shared/ui/ReadoutDock";
 import { HEATER_WATTS } from "./heatTransfer";
 import {
   BOILING_POINT,
@@ -14,11 +15,6 @@ import {
 
 /** How a status reads at a glance: grey is idle, orange in progress, green done. */
 export type StatusTone = "idle" | "active" | "done";
-
-export interface DockStat {
-  label: string;
-  value: string;
-}
 
 /** Everything the instrument dock and the header show for one station. */
 export interface StationStatus {
